@@ -1,0 +1,1 @@
+**Resource Cop** (`ndx-au/resource-cop`) · Companion tools: [TMOG](https://tmog.org) · [Sleepi](https://github.com/ndx-au/sleepi) · Check [Platform Support and Status](Platform-Support-and-Status) for current qualification gates.
