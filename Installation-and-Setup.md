@@ -1,84 +1,84 @@
+<!-- ndx-ste-mode: description -->
 # Installation and Setup
 
-`resource-cop` targets Linux (x86-64, cgroup v2 + systemd) as its primary platform. You can build from source with Cargo or install from Linux release artifacts.
+`resource-cop` targets Linux (x86-64) with cgroup v2 and systemd.
+You can build from source with Cargo or install Linux packages.
 
+<!-- ndx-ste-mode: procedure -->
 ## Build from Source
 
-Requires a current stable Rust toolchain and Cargo on Linux:
+On Linux, install a stable Rust toolchain and Cargo first.
 
-```sh
-cargo build --release --locked -p rcop -p resource-copd
-```
+1. Build the CLI and daemon binaries:
+   ```sh
+   cargo build --release --locked -p rcop -p resource-copd
+   ```
+2. Build the full workspace if you want `resource-cop-tray` and `resource-cop-ui`:
+   ```sh
+   cargo build --release --locked --workspace
+   ```
+3. Install `rcop` and `resource-copd` into `~/.local/bin`:
+   ```sh
+   install -Dm755 target/release/rcop "$HOME/.local/bin/rcop"
+   install -Dm755 target/release/resource-copd "$HOME/.local/bin/resource-copd"
+   ```
 
-Optional desktop components (`resource-cop-tray`, `resource-cop-ui`) can also be built from the workspace:
-
-```sh
-cargo build --release --locked --workspace
-```
-
-Install the CLI and daemon binaries onto your `PATH` (for example `~/.local/bin`):
-
-```sh
-install -Dm755 target/release/rcop "$HOME/.local/bin/rcop"
-install -Dm755 target/release/resource-copd "$HOME/.local/bin/resource-copd"
-```
-
+<!-- ndx-ste-mode: description -->
 ## Linux Packages
 
-The repository includes `scripts/package-linux.sh` and `packaging/deb/control.in` to build `.deb` (`resource-cop_0.1.0_amd64.deb`) and `.tar.gz` artifacts along with `SHA256SUMS`.
+The repository includes `scripts/package-linux.sh` and `packaging/deb/control.in`.
+They build `.deb` (`resource-cop_0.1.0_amd64.deb`) and `.tar.gz` files with `SHA256SUMS`.
 
 ## Systemd Units and Cgroup Slices
 
-The `packaging/systemd/` directory provides:
+The `packaging/systemd/` folder contains these files:
 
-- `resource-copd.service` — system-level watchdog unit
-- `resource-copd-user.service` — user-level watchdog unit
-- `rcop-builds.slice` — cgroup v2 slice for compiler and build workloads
-- `rcop-ai-local.slice` — cgroup v2 slice for local AI/LLM workloads
-- `workstation-containers.slice` — cgroup v2 slice for container runtimes
-- `packaging/polkit/au.ndx.resource-cop.policy` — Polkit policy for system guard actions
+- `resource-copd.service`: System watchdog unit.
+- `resource-copd-user.service`: User watchdog unit.
+- `rcop-builds.slice`: Cgroup v2 slice for builds.
+- `rcop-ai-local.slice`: Cgroup v2 slice for local AI workloads.
+- `workstation-containers.slice`: Cgroup v2 slice for container runtimes.
+- `packaging/polkit/au.ndx.resource-cop.policy`: Polkit policy for system guard actions.
 
-You can preview or apply system unit, slice, Polkit, and default config installation with `rcop install-system`:
+<!-- ndx-ste-mode: procedure -->
+1. Preview planned writes and `systemctl` actions without changing files:
+   ```sh
+   rcop install-system --dry-run --json
+   ```
+2. Install system units, slices, Polkit policy, and default configuration:
+   ```sh
+   sudo rcop install-system --json
+   ```
+3. Remove installed units and configuration:
+   ```sh
+   rcop uninstall-system --dry-run --json
+   sudo rcop uninstall-system --json
+   ```
 
-```sh
-# Preview planned writes and systemctl actions without mutating anything
-rcop install-system --dry-run --json
+> [!NOTE]
+> The `--root <PATH>` flag targets an alternate root prefix for staged tests.
 
-# Install for real (requires appropriate privileges)
-sudo rcop install-system --json
-```
-
-To remove installed system units and configuration:
-
-```sh
-rcop uninstall-system --dry-run --json
-sudo rcop uninstall-system --json
-```
-
-> [!TIP]
-> For staged or container testing, pass `--root <PATH>` to `rcop install-system` or `rcop uninstall-system` to target an alternate root prefix.
-
+<!-- ndx-ste-mode: description -->
 ## Daemon Flags (`resource-copd`)
-
-When running `resource-copd` directly (for example in foreground testing or headless observation):
 
 | Flag | Default | Purpose |
 | --- | --- | --- |
-| `--config <PATH>` | Default config | Explicit TOML configuration file path |
-| `--socket <PATH>` | `$XDG_RUNTIME_DIR/resource-cop/daemon.sock` | Unix domain socket path override |
-| `--incidents-dir <PATH>` | `$XDG_STATE_HOME/resource-cop/incidents` | Directory for incident snapshots and `history-v1.ring` |
-| `--watch-cgroup <PATH>` | None | Specific cgroup v2 directory to monitor/contain |
-| `--disable-governor` | Off | Observation-only mode: record telemetry and proposed actions without freezing or killing |
+| `--config <PATH>` | Default path | Explicit TOML configuration file |
+| `--socket <PATH>` | `$XDG_RUNTIME_DIR/resource-cop/daemon.sock` | Unix domain socket path |
+| `--incidents-dir <PATH>` | `$XDG_STATE_HOME/resource-cop/incidents` | Directory for snapshots and `history-v1.ring` |
+| `--watch-cgroup <PATH>` | None | Specific cgroup v2 directory to monitor |
+| `--disable-governor` | Off | Record telemetry without freezing or killing |
 | `--thaw-cooldown-ms <MS>` | `30000` | Auto-thaw cooldown in milliseconds |
-| `--l2-psi-some <PCT>` | `20.0` | Override L2 PSI `some` avg10 threshold |
+| `--l2-psi-some <PCT>` | `20.0` | L2 PSI `some` avg10 threshold |
 
-## Verify the Installation
+<!-- ndx-ste-mode: procedure -->
+## Make Sure the Installation Works
 
-```sh
-rcop version --json
-rcop ping --json
-rcop status --json
-rcop audit --dry-run --json
-```
-
-`rcop audit --dry-run --json` checks OS and toolchain settings (`zram`, `vm.swappiness`, `/tmp` cap, `systemd-oomd`, Cargo `build.jobs`, Docker cgroup slice) and shows recommended diffs before you apply anything with `--fix`.
+1. Run these commands to inspect versions, daemon health, and system drift:
+   ```sh
+   rcop version --json
+   rcop ping --json
+   rcop status --json
+   rcop audit --dry-run --json
+   ```
+2. Review the output from `rcop audit --dry-run --json` before you run `--fix`.
