@@ -2,10 +2,20 @@
 ### Resource Cop Manual
 
 - [Home](Home).
-- [Installation and Setup](Installation-and-Setup).
-- [How It Works](How-It-Works).
-- [CLI and TUI Reference](CLI-and-TUI-Reference).
+- [Installation](Installation).
+- [Quick Start](Quick-Start).
+- [Configuration](Configuration).
+- [CLI](CLI).
+- [TUI and Desktop](TUI-and-Desktop).
+- [Integration](Integration).
+- [Troubleshooting](Troubleshooting).
+- [Agent Guide](Agent-Guide).
 - [Build Admission and Storage Hygiene](Build-Admission-and-Storage-Hygiene).
 - [Incident History and Recovery](Incident-History-and-Recovery).
-- [AI Agents and Integrations](AI-Agents-and-Integrations).
-- [Platform Support and Status](Platform-Support-and-Status).
+
+### Suite Peers
+
+- [NDU Suite](https://github.com/ndx-au/ndu/wiki).
+- [Sleepi](https://github.com/ndx-au/sleepi/wiki).
+- [Ops Man](https://github.com/ndx-au/ops-man/wiki).
+- [Ops Mon](https://github.com/ndx-au/ops-mon/wiki).
