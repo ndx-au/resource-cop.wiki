@@ -1,4 +1,7 @@
 <!-- ndx-ste-mode: description -->
+
+> **Legacy documentation.** Standalone development has ended. This page documents the legacy release. Development continues privately in NDU pending beta. Please do not file new work here.
+
 # CLI
 
 The `rcop` binary (`resource-cop` symlink in NDU installs) is the primary interface for humans, scripts, and agents.

@@ -1,4 +1,7 @@
 <!-- ndx-ste-mode: procedure -->
+
+> **Legacy documentation.** Standalone development has ended. This page documents the legacy release. Development continues privately in NDU pending beta. Please do not file new work here.
+
 # Quick Start
 
 Run these commands to test `v0.1.0-alpha.3` in an isolated observation session.
